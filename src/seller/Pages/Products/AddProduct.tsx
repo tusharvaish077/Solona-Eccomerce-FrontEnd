@@ -69,7 +69,7 @@ const AddProduct = () => {
         sizes:"",
         brandId: null
     },
-    onSubmit: (values) => {
+  onSubmit: async (values, { resetForm }) => {
 
     // const request = {
     //     title: values.title,
@@ -105,12 +105,22 @@ const AddProduct = () => {
 
     console.log("REQUEST => ", request);
 
-    dispatch(
-        createProduct({
-            request,
-            jwt: localStorage.getItem("jwt")
-        })
-    );
+     try {
+        await dispatch(
+            createProduct({
+                request,
+                jwt: localStorage.getItem("jwt")
+            })
+        ).unwrap();
+
+        // Reset only after successful product creation
+        resetForm();
+
+        setsnackbarOpen(true);
+
+    } catch (error) {
+        console.error("Failed to create product:", error);
+    }
 }
 });
     

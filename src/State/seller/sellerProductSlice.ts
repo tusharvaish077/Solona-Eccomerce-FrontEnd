@@ -21,6 +21,45 @@ export const fetchSellerProducts = createAsyncThunk<Product[],any>(
     }
 )
 
+export const updateProduct = createAsyncThunk(
+    "seller/updateProduct",
+
+    async (
+        {
+            productId,
+            request
+        }: {
+            productId: number;
+            request: any;
+        },
+        { rejectWithValue }
+    ) => {
+        try {
+
+            const jwt = localStorage.getItem("jwt");
+            console.log("Updating product with ID:", productId, "Request data:", request);
+            const response = await api.put(
+                `/sellers/products/${productId}`,
+                request,
+                {
+                    headers: {
+                        Authorization: `Bearer ${jwt}`
+                    }
+                }
+            );
+            console.log("Product updated successfully:", response.data);
+            return response.data;
+
+        } catch (error: any) {
+
+            return rejectWithValue(
+                error.response?.data?.message
+            );
+
+        }
+    }
+);
+
 export const createProduct = createAsyncThunk<Product,{request:any, jwt:string | null}>(
     "sellerProduct/createProduct",
     async(args,{rejectWithValue})=>{
@@ -83,7 +122,30 @@ const sellerProductSlice = createSlice({
         builder.addCase(createProduct.rejected, (state, action) => {
             state.loading = false;
             state.error = action.error.message;
-        });
+        })
+        // =========================
+// UPDATE PRODUCT
+// =========================
+
+.addCase(updateProduct.pending, (state) => {
+    state.loading = true;
+    state.error = null;
+})
+
+.addCase(updateProduct.fulfilled, (state, action) => {
+    state.loading = false;
+
+    state.products = state.products.map((product) =>
+        product.id === action.payload.id
+            ? action.payload
+            : product
+    );
+})
+
+.addCase(updateProduct.rejected, (state, action) => {
+    state.loading = false;
+    state.error = action.payload as string;
+})
     }
 })
 

@@ -12,6 +12,7 @@ import { AppDispatch, useAppSelector } from '../../../State/Store';
 import { Product } from '../../../types/ProuductTypes';
 import { Button, IconButton } from '@mui/material';
 import { Edit } from '@mui/icons-material';
+import ProductEditModal from './ProductEditModel';
 
 function createData(
   name: string,
@@ -34,6 +35,9 @@ const rows = [
 export default function ProductTable() {
   const dispatch = useDispatch<AppDispatch>();
   const {sellerProduct} = useAppSelector(store=>store);
+
+  const [openEditModal, setOpenEditModal] = React.useState(false);
+  const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
   React.useEffect(() => {
     const token = localStorage.getItem('jwt');
     if (token) {
@@ -42,6 +46,7 @@ export default function ProductTable() {
   }, []);
   // console.log("Redux sellerProduct:", sellerProduct);
   return (
+    <>
     <TableContainer component={Paper}>
       <Table sx={{ minWidth: 650 }} aria-label="simple table">
         <TableHead sx={{bgcolor:'teal'}}>
@@ -79,8 +84,15 @@ export default function ProductTable() {
                 </Button>
               </TableCell>
               <TableCell align="right">
-                <IconButton color ='primary' size='small'>
-                  <Edit/>
+                <IconButton
+                    color="primary"
+                    size="small"
+                    onClick={() => {
+                        setSelectedProduct(item);
+                        setOpenEditModal(true);
+                    }}
+                >
+                    <Edit />
                 </IconButton>
               </TableCell>
             </TableRow>
@@ -89,5 +101,14 @@ export default function ProductTable() {
         </TableBody>
       </Table>
     </TableContainer>
+      <ProductEditModal
+        open={openEditModal}
+        onClose={() => {
+          setOpenEditModal(false);
+          setSelectedProduct(null);
+        }}
+        product={selectedProduct}
+      />
+    </>
   );
 }
