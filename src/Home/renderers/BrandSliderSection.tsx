@@ -1,74 +1,58 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import { HomepageSection } from "../../types/homepage";
 
 interface Props {
-    section: HomepageSection;
+  section: HomepageSection;
 }
 
-const BrandSliderSection = ({
-    section
-}: Props) => {
+const BrandSliderSection: React.FC<Props> = ({ section }) => {
+  const navigate = useNavigate();
+  const config = section.config ?? {};
 
-    const config = section.config;
+  const brands: string[] = Array.isArray(config.brandIds)
+    ? config.brandIds.filter(Boolean)
+    : typeof config.brandIds === "string"
+      ? config.brandIds
+          .split(",")
+          .map((b: string) => b.trim())
+          .filter(Boolean)
+      : [];
 
-    const brands: string[] = config.brandIds
-        ? config.brandIds.split(",").map((b: string) => b.trim())
-        : [];
+  if (brands.length === 0) {
+    return null;
+  }
 
-    return (
+  return (
+    <section className="py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">
+          {section.title}
+        </h2>
 
-        <section className="py-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {brands.map((brand) => (
+            <button
+              key={brand}
+              type="button"
+              onClick={() => navigate(`/search?q=${encodeURIComponent(brand)}`)}
+              className="group bg-white rounded-2xl border border-gray-200 p-5 flex flex-col items-center justify-center gap-2.5 text-center transition-all duration-200 hover:border-teal-500/60 hover:shadow-md cursor-pointer"
+            >
+              <div className="w-11 h-11 rounded-full bg-gray-100 text-gray-800 font-bold text-base flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                {brand.charAt(0).toUpperCase()}
+              </div>
 
-            <div className="container mx-auto">
-
-                <h2 className="text-3xl font-bold mb-6">
-
-                    {section.title}
-
-                </h2>
-
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-
-                    {brands.length > 0 ? (
-
-                        brands.map((brand) => (
-
-                            <div
-                                key={brand}
-                                className="border rounded-lg p-6 bg-white shadow text-center hover:shadow-lg transition"
-                            >
-
-                                {config.showBrandName && (
-
-                                    <h3 className="font-semibold text-lg">
-
-                                        {brand}
-
-                                    </h3>
-
-                                )}
-
-                            </div>
-
-                        ))
-
-                    ) : (
-
-                        <div className="col-span-full text-center text-gray-500">
-
-                            No brands configured.
-
-                        </div>
-
-                    )}
-
-                </div>
-
-            </div>
-
-        </section>
-
-    );
-
+              {config.showBrandName !== false && (
+                <span className="font-semibold text-sm text-gray-800 group-hover:text-teal-700 transition-colors truncate max-w-full">
+                  {brand}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default BrandSliderSection;

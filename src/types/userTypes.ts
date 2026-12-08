@@ -2,7 +2,7 @@ export interface Address{
     id?: number;
     name: String;
     mobile: String;
-    pinCode: String;
+    pincode: String;
     address: String;
     locality: String;
     city: String;
@@ -18,7 +18,7 @@ export interface User{
     id?:number,
     password?:String;
     email:String;
-    fullName: String;
+    fullName: string;
     mobile?:String;
     role:UserRole;
     addresses?:Address[];

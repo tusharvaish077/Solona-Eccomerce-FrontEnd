@@ -22,7 +22,7 @@ const menu =[
   },
   {
     name:"Home Page",
-    path:"/admin/home-grid",
+    path:"/admin/homepage",
     icon: <Home className='text-primary-color'/>,
     activeIcon:<Home className='text-white'/>
   },

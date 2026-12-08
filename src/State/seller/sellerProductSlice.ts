@@ -6,7 +6,7 @@ export const fetchSellerProducts = createAsyncThunk<Product[],any>(
     "sellerProduct/fetchSellerProducts",
     async(jwt,{rejectWithValue})=>{
         try {
-            const  response = await api.get(`/sellers/products`,{
+            const  response = await api.get(`/api/sellers/products`,{
                 headers:{
                     Authorization:`Bearer ${jwt}`
                 }
@@ -39,7 +39,7 @@ export const updateProduct = createAsyncThunk(
             const jwt = localStorage.getItem("jwt");
             console.log("Updating product with ID:", productId, "Request data:", request);
             const response = await api.put(
-                `/sellers/products/${productId}`,
+                `/api/sellers/products/${productId}`,
                 request,
                 {
                     headers: {
@@ -65,7 +65,7 @@ export const createProduct = createAsyncThunk<Product,{request:any, jwt:string |
     async(args,{rejectWithValue})=>{
         const {request, jwt}= args;
         try {
-            const  response = await api.post(`/sellers/products`, request,{
+            const  response = await api.post(`/api/sellers/products`, request,{
                 headers:{
                     Authorization:`Bearer ${jwt}`
                 }

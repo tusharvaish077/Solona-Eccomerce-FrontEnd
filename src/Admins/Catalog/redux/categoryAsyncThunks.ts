@@ -35,11 +35,10 @@ const getAuthConfig = (jwt: string | null) => ({
 
 export const fetchCategories = createAsyncThunk<Category[], string | null>(
     "category/fetchCategories",
-    async (jwt, { rejectWithValue }) => {
+    async (_, { rejectWithValue }) => {
         try {
             const response = await api.get(
-                "/api/admin/categories",
-                getAuthConfig(jwt)
+                "/api/admin/categories"
             );
             console.log("Fetched categories:", response.data);
             return response.data;

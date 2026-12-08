@@ -1,95 +1,86 @@
+import React, { useEffect, useMemo, useState } from "react";
+import FlashOnIcon from "@mui/icons-material/FlashOn";
 import { HomepageSection } from "../../types/homepage";
+import StorefrontProductCard from "./StorefrontProductCard";
 
 interface Props {
-    section: HomepageSection;
+  section: HomepageSection;
 }
 
-const FlashSaleSection = ({
-    section
-}: Props) => {
+const formatCountdown = (ms: number) => {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(hours)}h : ${pad(minutes)}m : ${pad(seconds)}s`;
+};
 
-    const config = section.config;
-    const products = section.products || [];
+const FlashSaleSection: React.FC<Props> = ({ section }) => {
+  const config = section.config ?? {};
+  const products = section.products ?? [];
 
-    return (
+  const targetTime = useMemo(() => {
+    if (section.endAt) {
+      const parsed = new Date(section.endAt).getTime();
+      if (!isNaN(parsed)) return parsed;
+    }
+    const hours = Number(config.durationHours) || 24;
+    return Date.now() + hours * 60 * 60 * 1000;
+  }, [section.endAt, config.durationHours]);
 
-        <section className="py-10 bg-red-50">
+  const [remainingMs, setRemainingMs] = useState(() =>
+    Math.max(0, targetTime - Date.now())
+  );
 
-            <div className="container mx-auto">
+  useEffect(() => {
+    if (!config.showCountdown) return;
+    const interval = setInterval(() => {
+      setRemainingMs(Math.max(0, targetTime - Date.now()));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [targetTime, config.showCountdown]);
 
-                <div className="flex justify-between items-center mb-6">
+  if (products.length === 0) {
+    return null;
+  }
 
-                    <h2 className="text-3xl font-bold text-red-600">
+  const limit = Number(config.limit) || 8;
 
-                        {section.title}
+  return (
+    <section className="py-10 bg-gradient-to-b from-red-50/80 to-white border-y border-red-100/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-2">
+            <span className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-xs">
+              <FlashOnIcon fontSize="small" />
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+              {section.title}
+            </h2>
+          </div>
 
-                    </h2>
-
-                    {config.showCountdown && (
-
-                        <span className="bg-red-600 text-white px-4 py-2 rounded-full">
-
-                            Ends in {config.durationHours ?? 24} Hours
-
-                        </span>
-
-                    )}
-
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-
-                    {products.slice(0, config.limit ?? 8).map((product: any) => (
-
-                        <div
-                            key={product.id}
-                            className="bg-white rounded-lg shadow p-4 hover:shadow-lg transition"
-                        >
-
-                            <img
-                                src={product.images?.[0]}
-                                alt={product.title}
-                                className="w-full h-48 object-cover rounded"
-                            />
-
-                            <h3 className="font-semibold mt-3">
-
-                                {product.title}
-
-                            </h3>
-
-                            <div className="flex items-center gap-2 mt-2">
-
-                                <span className="text-red-600 font-bold">
-
-                                    ₹{product.sellingPrice}
-
-                                </span>
-
-                                {config.showDiscountBadge && product.discountPercent > 0 && (
-
-                                    <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">
-
-                                        {product.discountPercent}% OFF
-
-                                    </span>
-
-                                )}
-
-                            </div>
-
-                        </div>
-
-                    ))}
-
-                </div>
-
+          {config.showCountdown && (
+            <div className="inline-flex items-center gap-2 self-start sm:self-auto bg-red-600 text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-mono font-bold shadow-xs">
+              <span>Ends in</span>
+              <span>{formatCountdown(remainingMs)}</span>
             </div>
+          )}
+        </div>
 
-        </section>
-
-    );
-
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          {products.slice(0, limit).map((product) => (
+            <StorefrontProductCard
+              key={product.id}
+              product={product}
+              accent="sale"
+              showDiscountBadge={config.showDiscountBadge !== false}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default FlashSaleSection;

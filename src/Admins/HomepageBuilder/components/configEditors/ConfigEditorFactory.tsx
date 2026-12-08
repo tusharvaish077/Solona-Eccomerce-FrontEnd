@@ -1,7 +1,6 @@
 import React from "react";
 
 import HeroBannerEditor from "./HeroBannerEditor";
-import CategorySliderEditor from "./CategorySliderEditor";
 import ProductCarouselEditor from "./ProductCarouselEditor";
 import ProductGridEditor from "./ProductGridEditor";
 import PromotionBannerEditor from "./PromotionBannerEditor";
@@ -12,6 +11,7 @@ import SellerBannerEditor from "./SellerBannerEditor";
 import RecentlyViewedEditor from "./RecentlyViewedEditor";
 
 import { SectionType } from "../../../../types/homepage";
+import CategorySliderConfigEditor from "./CategorySliderConfigEditor";
 
 interface Props {
 
@@ -39,13 +39,11 @@ const ConfigEditorFactory: React.FC<Props> = ({
                 />
             );
 
+        // Inside your switch (sectionType):
         case SectionType.CATEGORY_SLIDER:
-            return (
-                <CategorySliderEditor
-                    config={config}
-                    onChange={onChange}
-                />
-            );
+            return (<CategorySliderConfigEditor
+                 config={config} onChange={onChange}
+                  />);
 
         case SectionType.PRODUCT_CAROUSEL:
             return (

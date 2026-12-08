@@ -9,7 +9,7 @@ export const fetchHomepageSections = createAsyncThunk<
     async (_, { rejectWithValue }) => {
         try {
 
-            const response = await api.get("/admin/homepage/sections");
+            const response = await api.get("/api/admin/homepage/sections");
 
             return response.data;
 
@@ -34,7 +34,7 @@ export const createHomepageSection = createAsyncThunk<
         try {
 
             const response = await api.post(
-                "/admin/homepage/sections",
+                "/api/admin/homepage/sections",
                 request
             );
 
@@ -61,7 +61,7 @@ export const updateHomepageSection = createAsyncThunk<
         try {
 
             const response = await api.put(
-                `/admin/homepage/sections/${id}`,
+                `/api/admin/homepage/sections/${id}`,
                 request
             );
 
@@ -87,7 +87,7 @@ export const deleteHomepageSection = createAsyncThunk<
 
         try {
 
-            await api.delete(`/admin/homepage/sections/${id}`);
+            await api.delete(`/api/admin/homepage/sections/${id}`);
 
             return id;
 
@@ -112,7 +112,7 @@ export const enableHomepageSection = createAsyncThunk<
         try {
 
             const response = await api.patch(
-                `/admin/homepage/sections/${id}/enable`
+                `/api/admin/homepage/sections/${id}/enable`
             );
 
             return response.data;
@@ -138,7 +138,7 @@ export const disableHomepageSection = createAsyncThunk<
         try {
 
             const response = await api.patch(
-                `/admin/homepage/sections/${id}/disable`
+                `/api/admin/homepage/sections/${id}/disable`
             );
 
             return response.data;
@@ -164,7 +164,7 @@ export const reorderHomepageSections = createAsyncThunk<
         try {
 
             const response = await api.put(
-                "/admin/homepage/reorder",
+                "/api/admin/homepage/reorder",
                 {
                     orderedSectionIds
                 }

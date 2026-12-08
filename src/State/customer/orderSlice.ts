@@ -14,7 +14,7 @@ const initialState: OrderState ={
     orderCancelled: false
 }
 
-const API_URL = "/orders";
+const API_URL = "/api/orders";
 
 export const fetchUserOrderHistory = createAsyncThunk<Order[], string>
         ("orders/fetchUserOrderHistory", 
@@ -91,7 +91,7 @@ export const paymentSuccess = createAsyncThunk<any,
         ("orders/paymentSuccess", 
             async({paymentId,jwt, paymentLinkId}, {rejectWithValue})=>{
                 try {
-                    const response = await api.get(`payment/${paymentId}`,{
+                    const response = await api.get(`/api/payment/${paymentId}`, {
                         headers:{Authorization:`Bearer ${jwt}`},
                         params:{paymentLinkId}
                     });
@@ -113,7 +113,7 @@ export const cancelOrder = createAsyncThunk<Order,any>
             async(orderId, {rejectWithValue})=>{
                 try {
                     const response = await api.put(`${API_URL}/${orderId}/cancel`,{},{
-                        headers:{Authorization:`Bearer ${localStorage.getItem("jwt")}}`}
+                        headers: { Authorization: `Bearer ${localStorage.getItem("jwt")}` }
                     });
                     console.log("cancel order ", response.data);
                     return response.data;

@@ -1,176 +1,229 @@
-import { Button, Divider, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup } from '@mui/material'
-import { teal } from '@mui/material/colors'
-import React, { useState } from 'react'
-import { colors } from '../../../data/Filter/colors'
-import { useSearchParams } from 'react-router-dom'
-import { price } from '../../../data/Filter/price'
-import { discount } from '../../../data/Filter/discount'
+import React, { useState } from "react";
+import {
+  Button,
+  Divider,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Radio,
+  RadioGroup,
+} from "@mui/material";
+import { teal } from "@mui/material/colors";
+import { useSearchParams } from "react-router-dom";
+import { colors } from "../../../data/Filter/colors";
+import { price } from "../../../data/Filter/price";
+import { discount } from "../../../data/Filter/discount";
 
-const FilterSection = () => {
-  const [expendColor, setExpendColor]=useState(false);
+interface Props {
+  onFilterApplied?: () => void;
+}
+
+const FilterSection: React.FC<Props> = ({ onFilterApplied }) => {
+  const [expandColor, setExpandColor] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  //below three lines are pasted from gtp
-  const [selectedColor, setSelectedColor] = useState('');
-const [selectedPrice, setSelectedPrice] = useState('');
-const [selectedDiscount, setSelectedDiscount] = useState('');
+  const selectedColor = searchParams.get("color") || "";
+  const selectedPrice = searchParams.get("Price") || "";
+  const selectedDiscount = searchParams.get("Discount") || "";
+  const hasActiveFilters = Boolean(selectedColor || selectedPrice || selectedDiscount);
 
-  const handleColorToggle =() =>{
-    setExpendColor(!expendColor)
-  }
-
-  // const updateFilterParams =(e: any)=>{  updated from gpt below code
-  //   const {value, name} = e.target;
-  //   if(value){
-  //     searchParams.set(name, value);
-  //   }else {
-  //     searchParams.delete(name);
-  //   }
-  //   setSearchParams(searchParams);
-  // }
   const updateFilterParams = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value, name } = e.target;
+    const nextParams = new URLSearchParams(searchParams);
 
     if (value) {
-      searchParams.set(name, value);
+      nextParams.set(name, value);
     } else {
-      searchParams.delete(name);
+      nextParams.delete(name);
     }
-    setSearchParams(searchParams);
 
-    // Update internal state
-    if (name === 'color') setSelectedColor(value);
-    if (name === 'Price') setSelectedPrice(value);
-    if (name === 'Discount') setSelectedDiscount(value);
+    setSearchParams(nextParams);
+    onFilterApplied?.();
   };
 
-
-  // const clearAllFilters =()=>{  updated from gpt code 
-  //   console.log("clearAllFilters", searchParams);
-  //   searchParams.forEach((value:any, key:any)=>{
-  //     searchParams.delete(key);
-  //   });
-  //   setSearchParams(searchParams);
-  // }
-
   const clearAllFilters = () => {
-    searchParams.forEach((_, key) => {
-      searchParams.delete(key);
-    });
-    setSearchParams(searchParams);
-    setSelectedColor('');
-    setSelectedPrice('');
-    setSelectedDiscount('');
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("color");
+    nextParams.delete("Price");
+    nextParams.delete("Discount");
+    setSearchParams(nextParams);
+    onFilterApplied?.();
   };
 
   return (
-    <div className='-z-50 space-y-5 bg-white'>
-      <div className="flex items-center justify-between h-[40px] px-9 lg:border-r">
-        <p>
-          Fiters
-        </p>
-        <Button onClick={clearAllFilters} size='small' className='text text-teal-600'>
-          Clear all
-        </Button>
-      </div>
-      <Divider/>
-
-      <div className='px-9 space-y-6'>
-        <section>
-        <FormControl>
-          <FormLabel sx={{
-            fontSize:"16px",
-            fontWeight:"bold",
-            color:teal[500],
-            pb:"14px"
-          }} className='text-2xl font-semibold' id='color'>Color</FormLabel> 
-          <RadioGroup
-            aria-labelledby="color"
-            defaultValue=""
-            name="color"
-            value={selectedColor} // putting from gpt, tracking so can revert in future
-            onChange={updateFilterParams}
-          >
-            
-            {colors.slice(0,expendColor?colors.length:5).map((items)=><FormControlLabel value={items.hex} control={<Radio />} label={
-              <div className='flex items-center gap-3'>
-             <p>{items.name}</p>
-             <p style={{backgroundColor:items.hex}} className={`h-5 w-5 rounded-full ${items.name==="White"?"border":""}`}></p>
-             </div> } />)}
-            
-            
-          </RadioGroup>
-        </FormControl>
-        <div>
+    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+      <div className="flex items-center justify-between px-5 py-3.5">
+        <span className="text-sm font-bold uppercase tracking-wider text-gray-800">
+          Filters
+        </span>
+        {hasActiveFilters && (
           <Button
-          onClick={handleColorToggle}
-           className='text-primary-color cursor-pointer hover:text-teal-500'>
-            {expendColor?"hide":`+${colors.length-5} more`}
+            onClick={clearAllFilters}
+            size="small"
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              color: teal[700],
+              minWidth: "auto",
+              "&:hover": { backgroundColor: teal[50] },
+            }}
+          >
+            Clear all
           </Button>
-        </div>
+        )}
+      </div>
+
+      <Divider />
+
+      <div className="p-5 space-y-6">
+        {/* Color */}
+        <section>
+          <FormControl fullWidth>
+            <FormLabel
+              id="color-filter"
+              sx={{
+                fontSize: "0.875rem",
+                fontWeight: 700,
+                color: teal[700],
+                mb: 1,
+                "&.Mui-focused": { color: teal[700] },
+              }}
+            >
+              Color
+            </FormLabel>
+            <RadioGroup
+              aria-labelledby="color-filter"
+              name="color"
+              value={selectedColor}
+              onChange={updateFilterParams}
+            >
+              {colors
+                .slice(0, expandColor ? colors.length : 5)
+                .map((item) => (
+                  <FormControlLabel
+                    key={item.name}
+                    value={item.name}
+                    control={
+                      <Radio
+                        size="small"
+                        sx={{
+                          "&.Mui-checked": { color: teal[600] },
+                        }}
+                      />
+                    }
+                    label={
+                      <div className="flex items-center gap-2.5 text-sm text-gray-700">
+                        <span
+                          style={{ backgroundColor: item.hex }}
+                          className="h-4 w-4 rounded-full border border-gray-300 shrink-0"
+                        />
+                        <span>{item.name}</span>
+                      </div>
+                    }
+                  />
+                ))}
+            </RadioGroup>
+          </FormControl>
+
+          {colors.length > 5 && (
+            <Button
+              size="small"
+              onClick={() => setExpandColor((prev) => !prev)}
+              sx={{
+                mt: 0.5,
+                textTransform: "none",
+                fontWeight: 600,
+                color: teal[700],
+                px: 0,
+              }}
+            >
+              {expandColor ? "Show less" : `+${colors.length - 5} more`}
+            </Button>
+          )}
         </section>
 
-        <Divider/>
-        
+        <Divider />
+
+        {/* Price */}
         <section>
-        <FormControl>
-          <FormLabel sx={{
-            fontSize:"16px",
-            fontWeight:"bold",
-            color:teal[500],
-            pb:"14px"
-          }} className='text-2xl font-semibold' id='Price'>Price</FormLabel> 
-          <RadioGroup
-            aria-labelledby="Price"
-            defaultValue=""
-            name="Price"
-            value={selectedPrice} // line from gpt
-            onChange={updateFilterParams}
-          >
-            
-            {price.map((items)=><FormControlLabel value={items.value} control={<Radio />} label={
-              <div className='flex items-center gap-3'>
-             <p>{items.name}</p>
-             
-             </div> } />)}
-            
-            
-          </RadioGroup>
-        </FormControl>
-        
+          <FormControl fullWidth>
+            <FormLabel
+              id="price-filter"
+              sx={{
+                fontSize: "0.875rem",
+                fontWeight: 700,
+                color: teal[700],
+                mb: 1,
+                "&.Mui-focused": { color: teal[700] },
+              }}
+            >
+              Price
+            </FormLabel>
+            <RadioGroup
+              aria-labelledby="price-filter"
+              name="Price"
+              value={selectedPrice}
+              onChange={updateFilterParams}
+            >
+              {price.map((item) => (
+                <FormControlLabel
+                  key={item.name}
+                  value={item.value}
+                  control={
+                    <Radio
+                      size="small"
+                      sx={{ "&.Mui-checked": { color: teal[600] } }}
+                    />
+                  }
+                  label={<span className="text-sm text-gray-700">{item.name}</span>}
+                />
+              ))}
+            </RadioGroup>
+          </FormControl>
         </section>
-        <Divider/>
-        
+
+        <Divider />
+
+        {/* Discount */}
         <section>
-        <FormControl>
-          <FormLabel sx={{
-            fontSize:"16px",
-            fontWeight:"bold",
-            color:teal[500],
-            pb:"14px"
-          }} className='text-2xl font-semibold' id='Discount'>Discount</FormLabel> 
-          <RadioGroup
-            aria-labelledby="Discount"
-            defaultValue=""
-            name="Discount"
-            value={selectedDiscount} // line from gpt
-            onChange={updateFilterParams}
-          >
-            
-            {discount.map((items)=><FormControlLabel value={items.value} control={<Radio />} label={
-              <div className='flex items-center gap-3'>
-             <p>{items.name}</p>
-             
-             </div> } />)}
-            
-            
-          </RadioGroup>
-        </FormControl>
-        
+          <FormControl fullWidth>
+            <FormLabel
+              id="discount-filter"
+              sx={{
+                fontSize: "0.875rem",
+                fontWeight: 700,
+                color: teal[700],
+                mb: 1,
+                "&.Mui-focused": { color: teal[700] },
+              }}
+            >
+              Discount
+            </FormLabel>
+            <RadioGroup
+              aria-labelledby="discount-filter"
+              name="Discount"
+              value={selectedDiscount}
+              onChange={updateFilterParams}
+            >
+              {discount.map((item) => (
+                <FormControlLabel
+                  key={item.name}
+                  value={item.value}
+                  control={
+                    <Radio
+                      size="small"
+                      sx={{ "&.Mui-checked": { color: teal[600] } }}
+                    />
+                  }
+                  label={<span className="text-sm text-gray-700">{item.name}</span>}
+                />
+              ))}
+            </RadioGroup>
+          </FormControl>
         </section>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default FilterSection
+export default FilterSection;

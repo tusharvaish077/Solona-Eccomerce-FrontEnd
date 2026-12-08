@@ -58,7 +58,7 @@ const OrderDetails = () => {
                 {order.currentOrder?.shippingAddress.address},{" "}
                 {order.currentOrder?.shippingAddress.state},{" "}
                 {order.currentOrder?.shippingAddress.city} {" "}
-                {order.currentOrder?.shippingAddress.pinCode}
+                {order.currentOrder?.shippingAddress.pincode}
                 {/* Noida City Grandtrunk road under the haunted Underpass */}</p> 
             </div>
         </div>

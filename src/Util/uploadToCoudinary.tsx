@@ -1,23 +1,29 @@
-export const uploadToCloudinary = async(pics:any)=>{
-    const cloud_name="ddtvoqj4n";
-    const upload_preset ="solona_ecom"
+export const uploadToCloudinary = async (pics: File): Promise<string | null> => {
+  const cloud_name = "ddtvoqj4n";
+  const upload_preset = "solona_ecom";
 
-    if(pics){
-        const data = new FormData();
-        data.append("file",pics);
-        data.append("upload_preset", upload_preset);
-        data.append("cloud_name", cloud_name);
+  if (!pics) {
+    console.error("error : pics not found");
+    return null;
+  }
 
-        const res= await fetch("https://api.cloudinary.com/v1_1/ddtvoqj4n/image/upload",{
-            method:"POST",
-            body:data
-        })
+  const data = new FormData();
+  data.append("file", pics);
+  data.append("upload_preset", upload_preset);
+  data.append("cloud_name", cloud_name);
 
-        const fileData = await res.json();
-        console.log(fileData);
-        return fileData.url;
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`,
+    {
+      method: "POST",
+      body: data,
     }
-    else{
-        console.log("error : pics not found")
-    }
-}
+  );
+
+  if (!res.ok) {
+    throw new Error("Cloudinary upload failed");
+  }
+
+  const fileData = await res.json();
+  return fileData.secure_url || fileData.url || null;
+};

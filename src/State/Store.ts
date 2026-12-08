@@ -2,6 +2,7 @@ import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import { thunk } from "redux-thunk";
 import sellerSlice from "./seller/sellerSlice";
+import sellerAuthReducer from "./seller/sellerAuthSlice";
 import sellerProductSlice from "./seller/sellerProductSlice";
 import productSlice from "./customer/ProductSlice";
 import authSlice from "./AuthSlice";
@@ -17,6 +18,7 @@ import dealSlice from "./admin/DealSlice";
 import homepageReducer from "../Admins/HomepageBuilder/redux/homepageSlice";
 import customerHomepageReducer from "./customer/customers/homepageSlice";
 import categoryReducer from "../Admins/Catalog/redux/categorySlice";
+import userAddressReducer from "./customer/customers/userAddressSlice";
 const rootReducer = combineReducers({
     seller:sellerSlice,
     sellerProduct: sellerProductSlice,
@@ -30,6 +32,7 @@ const rootReducer = combineReducers({
     //seller
     sellerOrder:sellerOrderSlice,
     transaction:transactionSlice,
+    sellerAuth: sellerAuthReducer,
 
     //admin
     adminSlice:adminSlice,
@@ -40,7 +43,10 @@ const rootReducer = combineReducers({
     // homepage: homepageReducer
     homepage: customerHomepageReducer,
     
-    category: categoryReducer
+    category: categoryReducer,
+
+    // customer: customerSlice
+    userAddress: userAddressReducer
 });
 const store = configureStore({
   reducer: rootReducer,

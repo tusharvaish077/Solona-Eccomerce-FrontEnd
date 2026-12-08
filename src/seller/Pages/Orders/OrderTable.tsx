@@ -107,7 +107,7 @@ export default function OrderTable() {
                  <div className='flex flex-col gap-y-2'>
                     <h1>{item.shippingAddress.name}</h1>
                     <h1>{item.shippingAddress.address}, {item.shippingAddress.city}</h1>
-                    <h1>{item.shippingAddress.state} - {item.shippingAddress.pinCode}</h1>
+                    <h1>{item.shippingAddress.state} - {item.shippingAddress.pincode}</h1>
                     <h1><strong>Mobile:</strong> {item.shippingAddress.mobile}</h1>
                   </div>
               </TableCell>

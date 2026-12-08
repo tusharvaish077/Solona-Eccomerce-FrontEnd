@@ -25,7 +25,7 @@ export interface Order{
     discount: number;
     orderStatus: OrderStatus;
     totalItem: number;
-    deliverDate: String;
+    deliverDate: string;
 }
 
 export enum OrderStatus{

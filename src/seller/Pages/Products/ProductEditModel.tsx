@@ -6,19 +6,28 @@ import {
   Button,
   Grid,
   TextField,
-  MenuItem
+  MenuItem,
+  Snackbar,
+  Alert,
+  Slide,
+  SlideProps
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../../State/Store";
 import { useAppDispatch } from '../../../State/Store'
 import { updateProduct } from "../../../State/seller/sellerProductSlice"
+import { fetchBrands } from "../../../Brand/redux/brandAsyncThunk";
+import { fetchCategories } from "../../../Admins/Catalog/redux/categoryAsyncThunks";
 
 interface ProductEditModalProps {
   open: boolean;
   onClose: () => void;
   product: any;
 }
-
+// Custom slide transition for the "falling" effect from top-right
+function SlideTransition(props: SlideProps) {
+  return <Slide {...props} direction="down" />;
+}
 export default function ProductEditModal({
   open,
   onClose,
@@ -32,24 +41,30 @@ const dispatch = useAppDispatch();
 const handleSave = async () => {
   
   try {
-
+    console.log("form data to be updated", formData);
     await dispatch(
       updateProduct({
         productId: product.id,
         request: formData
       })
-    );
+    ).unwrap(); // .unwrap() ensures it only triggers success if the thunk succeeds;
 
-    onClose();
+    // Show success notification ribbon
+      setShowSuccess(true);
+
+      // Close the modal
+      onClose();
 
   } catch (error) {
-    console.error(error);
+    console.error("Failed to update product:", error);
   }
 };
 const { brands } = useAppSelector(
   state => state.brand
 );
-    const [formData, setFormData] = useState({
+// State for success notification snackbar
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [formData, setFormData] = useState({
   title: "",
   description: "",
   mrpPrice: 0,
@@ -63,7 +78,7 @@ const { brands } = useAppSelector(
 });
 
 useEffect(() => {
-
+  dispatch(fetchBrands());
   if (product) {
 
     setFormData({
@@ -74,15 +89,17 @@ useEffect(() => {
       quantity: product.quantity || 0,
       color: product.color || "",
       sizes: product.sizes || "",
-      categoryId: product.category?.id || 0,
-      brandId: product.brand?.id || 0,
+      categoryId: product.categoryId || 0,
+      brandId: product.brandId || 0,
       images: product.images || []
     });
+    console.log(product);
 
   }
 
 }, [product]);
   return (
+    <>
     <Dialog
       open={open}
       onClose={onClose}
@@ -290,5 +307,23 @@ useEffect(() => {
         </Button>
       </DialogActions>
     </Dialog>
+        {/* Top-Right Falling Notification Ribbon */}
+      <Snackbar
+        open={showSuccess}
+        autoHideDuration={4000}
+        onClose={() => setShowSuccess(false)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        TransitionComponent={SlideTransition}
+      >
+        <Alert
+          onClose={() => setShowSuccess(false)}
+          severity="success"
+          variant="filled"
+          sx={{ width: '100%', backgroundColor: '#2e7d32', color: '#fff', fontWeight: 'bold' }}
+        >
+          Product updated successfully!
+        </Alert>
+      </Snackbar>
+    </>
   );
 }

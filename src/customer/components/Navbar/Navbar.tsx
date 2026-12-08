@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Avatar,
   Box,
@@ -14,18 +14,33 @@ import { AddShoppingCart, FavoriteBorder } from "@mui/icons-material";
 import CategorySheet from "./CategorySheet";
 import { mainCategory } from "../../../data/category/mainCategory";
 import { useNavigate } from "react-router-dom";
-import { useAppSelector } from "../../../State/Store";
+import { useAppSelector, useAppDispatch} from "../../../State/Store";
 import DrawerList from "./DrawerList";
+import { fetchSellerProfile } from "../../../State/seller/sellerSlice";
 
 
 const Navbar: React.FC = () => {
   const theme = useTheme();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const {seller,auth} = useAppSelector(store =>store);
+  console.log("Navbar Render - seller state:", seller);
+  console.log("Navbar Render - profile:", seller?.profile);
   const [selectedCategory, setSelectedCategory] = useState<string>("men");
   const [showCategorySheet, setShowCategorySheet] = useState<boolean>(false);
   const isLarge = useMediaQuery(theme.breakpoints.up("lg"));
-  const { auth } = useAppSelector((store) => store);
+ // const { auth } = useAppSelector((store) => store);
+useEffect(() => {
+  const jwt = localStorage.getItem("jwt");
+  if (jwt) {
+    dispatch(fetchSellerProfile(jwt));
+  }
+}, [dispatch]);
 
+// Log seller profile whenever it actually updates in Redux store
+useEffect(() => {
+  console.log("Updated Seller Profile:", seller.profile);
+}, [seller.profile]);
   const [open, setOpen] = useState<boolean>(false);
 
   // Keep toggleDrawer typed to accept an optional boolean.
@@ -124,9 +139,15 @@ const Navbar: React.FC = () => {
             </IconButton>
 
             {isLarge && (
-              <Button onClick={() => navigate("/become-seller")} variant="outlined">
-                Become Seller
-              </Button>
+              seller.profile?.id || seller.profile ? (
+                <Button onClick={() => navigate("/seller")} variant="outlined">
+                  Seller Dashboard
+                </Button>
+              ) : (
+                <Button onClick={() => navigate("/become-seller")} variant="outlined">
+                  Become Seller
+                </Button>
+              )
             )}
           </div>
         </div>

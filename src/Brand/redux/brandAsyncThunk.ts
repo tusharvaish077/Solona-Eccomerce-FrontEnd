@@ -46,7 +46,7 @@ export const createBrand = createAsyncThunk<
         try {
 
             const response = await api.post(
-                "/admin/brands",
+                "/api/admin/brands",
                 request
             );
 
@@ -80,7 +80,7 @@ export const updateBrand = createAsyncThunk<
         try {
 
             const response = await api.put(
-                `/admin/brands/${id}`,
+                `/api/admin/brands/${id}`,
                 request
             );
 
@@ -114,7 +114,7 @@ export const deleteBrand = createAsyncThunk<
         try {
 
             await api.delete(
-                `/admin/brands/${id}`
+                `/api/admin/brands/${id}`
             );
 
             return id;

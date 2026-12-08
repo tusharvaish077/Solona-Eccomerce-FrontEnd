@@ -1,144 +1,57 @@
 import React from "react";
-import {
-    Box,
-    Typography,
-    Card,
-    CardMedia,
-    CardContent,
-    Button
-} from "@mui/material";
+import { Button } from "@mui/material";
+import { teal } from "@mui/material/colors";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useNavigate } from "react-router-dom";
 import { HomepageSection } from "../../types/homepage";
+import StorefrontProductCard from "./StorefrontProductCard";
 
 interface Props {
-    section: HomepageSection;
+  section: HomepageSection;
 }
 
-const RecentlyViewedSection: React.FC<Props> = ({
-    section
-}) => {
+const RecentlyViewedSection: React.FC<Props> = ({ section }) => {
+  const navigate = useNavigate();
+  const config = section.config ?? {};
+  const products = section.products ?? [];
 
-    const navigate = useNavigate();
+  if (products.length === 0) {
+    return null;
+  }
 
-    const config = section.config;
+  return (
+    <section className="py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between mb-6 gap-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+            {section.title}
+          </h2>
 
-    const products = section.products ?? [];
-
-    if (products.length === 0) {
-        return null;
-    }
-
-    return (
-
-        <Box sx={{ px: 3, py: 4 }}>
-
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 3
-                }}
+          {config.showViewAll && (
+            <Button
+              size="small"
+              endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
+              onClick={() => navigate("/products")}
+              sx={{
+                textTransform: "none",
+                fontWeight: 600,
+                color: teal[700],
+                "&:hover": { backgroundColor: teal[50] },
+              }}
             >
+              View All
+            </Button>
+          )}
+        </div>
 
-                <Typography
-                    variant="h5"
-                    fontWeight={700}
-                >
-                    {section.title}
-                </Typography>
-
-                {config.showViewAll && (
-
-                    <Button
-                        onClick={() => navigate("/products")}
-                    >
-                        View All
-                    </Button>
-
-                )}
-
-            </Box>
-
-            <Box
-                sx={{
-                    display: "grid",
-                    gridTemplateColumns:
-                        "repeat(auto-fill,minmax(200px,1fr))",
-                    gap: 2
-                }}
-            >
-
-                {products.map((product) => (
-
-                    <Card
-                        key={product.id}
-                        onClick={() =>
-                            navigate(`/product/${product.id}`)
-                        }
-                        sx={{
-                            cursor: "pointer",
-                            transition: "0.3s",
-
-                            "&:hover": {
-                                transform: "translateY(-5px)",
-                                boxShadow: 4
-                            }
-                        }}
-                    >
-
-                        <CardMedia
-                            component="img"
-                            height="200"
-                            image={
-                                product.images?.[0] ??
-                                "https://via.placeholder.com/300x300"
-                            }
-                            alt={product.title}
-                            sx={{
-                                objectFit: "contain"
-                            }}
-                        />
-
-                        <CardContent>
-
-                            <Typography
-                                fontWeight={600}
-                                noWrap
-                            >
-                                {product.title}
-                            </Typography>
-
-                            {product.categoryName && (
-
-                                <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                >
-                                    {product.categoryName}
-                                </Typography>
-
-                            )}
-
-                            <Typography
-                                fontWeight={700}
-                                mt={1}
-                            >
-                                ₹{product.sellingPrice}
-                            </Typography>
-
-                        </CardContent>
-
-                    </Card>
-
-                ))}
-
-            </Box>
-
-        </Box>
-
-    );
-
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+          {products.map((product) => (
+            <StorefrontProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default RecentlyViewedSection;

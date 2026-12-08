@@ -56,7 +56,7 @@ export default function ProductTable() {
             <TableCell sx={{ color: 'white' }} align="right">MRP</TableCell>
             <TableCell sx={{ color: 'white' }} align="right">Selling Price</TableCell>
             <TableCell sx={{ color: 'white' }} align="right">Color</TableCell>
-            <TableCell sx={{ color: 'white' }} align="right">Update Stock</TableCell>
+            <TableCell sx={{ color: 'white' }} align="right">Stock Details</TableCell>
             <TableCell sx={{ color: 'white' }} align="right">Update</TableCell>
           </TableRow>
         </TableHead>
@@ -80,7 +80,21 @@ export default function ProductTable() {
               <TableCell align="right">{item.color}</TableCell>
               <TableCell align="right">
                 <Button size='small'>
-                  in_stock
+                 {item.quantity === 0 ? (
+                      <span style={{ color: 'red', fontWeight: 'bold' }}>Out of Stock</span>
+                    ) : item.quantity < 10 ? (
+                      <span style={{ color: 'red', fontWeight: 'bold' }}>
+                        only {item.quantity} left
+                      </span>
+                    ) : item.quantity < 20 ? (
+                      <span style={{ color: '#d97706', fontWeight: 'bold' }}>
+                        only {item.quantity} left
+                      </span>
+                    ) : (
+                      <span style={{ color: 'green', fontWeight: 'bold' }}>
+                        In Stock
+                      </span>
+                    )}
                 </Button>
               </TableCell>
               <TableCell align="right">

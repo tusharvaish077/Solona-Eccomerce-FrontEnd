@@ -7,6 +7,7 @@ import GridTable from '../admin/Pages/HomePage/GridTable';
 import ElectronicTable from '../admin/Pages/HomePage/ElectronicTable';
 import ShopByCategoryTable from '../admin/Pages/HomePage/ShopByCategoryTable';
 import Deal from '../admin/Pages/HomePage/Deal';
+import HomepageManagement from '../Admins/HomepageBuilder/pages/HomepageManagement';
 const AdminRoutes = () => {
   return (
     <div>
@@ -14,7 +15,7 @@ const AdminRoutes = () => {
             <Route path='/' element={<SellerTable/>} />
             <Route path='/coupon' element={<Coupon/>} />
             <Route path='/add-coupon' element={<AddNewCouponForm/>} />
-            <Route path='/home-grid' element={<GridTable/>} />
+            <Route path='/homepage' element={<HomepageManagement />} />
             <Route path='/electronics-category' element={<ElectronicTable/>} />
             <Route path='/shop-by-category' element={<ShopByCategoryTable/>} />
             <Route path='/deals' element={<Deal/>} />

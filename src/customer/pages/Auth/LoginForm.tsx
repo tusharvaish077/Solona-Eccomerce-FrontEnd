@@ -3,12 +3,16 @@ import { useAppDispatch, useAppSelector } from '../../../State/Store';
 import { useFormik } from 'formik';
 import { Button, CircularProgress, TextField } from '@mui/material';
 import { sendLoginSignupOtp, signin } from '../../../State/AuthSlice';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const LoginForm = () => {
   const [otp, setOtp] = useState("");
     const [isOtpSent, setIsOtpSent] = useState(false)
     const [timer, setTimer] = useState<number>(30); // Timer state
     const [isTimerActive, setIsTimerActive] = useState<boolean>(false);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const redirectTo = (location.state as { from?: string })?.from || "/";
   const dispatch = useAppDispatch();
   const {auth} = useAppSelector(store=>store);
     const formik = useFormik({
@@ -16,9 +20,13 @@ const LoginForm = () => {
         email:"",
         otp:""
       },
-      onSubmit:(values) =>{
-        console.log("form data ",values);
-        dispatch(signin(values));
+      onSubmit: async (values) => {
+        try {
+          await dispatch(signin(values)).unwrap();
+          navigate(redirectTo, { replace: true });
+        } catch (err) {
+          console.error("Login failed:", err);
+        }
       }
     })
     const handleSendOtp=()=>{

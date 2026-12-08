@@ -1,113 +1,148 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Button
+  Alert,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
 } from "@mui/material";
+import { teal } from "@mui/material/colors";
 
-import { useAppDispatch } from "../../../../State/Store";
+import { useAppDispatch, useAppSelector } from "../../../../State/Store";
 import { createHomepageSection } from "../../redux/homepageAsyncThunks";
 import SectionConfigForm from "../forms/SectionConfigForm";
+import SectionScheduleFields, {
+  toBackendLocalDateTime,
+  validateScheduleRange,
+} from "../forms/SectionScheduleFields";
 import { HomepageSection } from "../../../../types/homepage";
 
 interface AddSectionDialogProps {
-
-    open: boolean;
-
-    onClose: () => void;
-
+  open: boolean;
+  onClose: () => void;
 }
 
+const buildInitialForm = (nextOrder: number): Partial<HomepageSection> => ({
+  title: "",
+  sectionType: undefined,
+  displayOrder: nextOrder,
+  enabled: true,
+  startAt: null,
+  endAt: null,
+  config: {},
+});
+
 const AddSectionDialog: React.FC<AddSectionDialogProps> = ({
-    open,
-    onClose
+  open,
+  onClose,
 }) => {
+  const dispatch = useAppDispatch();
+  const sectionCount = useAppSelector(
+    (state) => state.homepageAdmin.sections.length
+  );
 
-    const dispatch = useAppDispatch();
+  const [formData, setFormData] = useState<Partial<HomepageSection>>(() =>
+    buildInitialForm(sectionCount + 1)
+  );
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-    const [formData, setFormData] = useState<Partial<HomepageSection>>({
+  useEffect(() => {
+    if (open) {
+      setFormData(buildInitialForm(sectionCount + 1));
+      setSubmitError(null);
+    }
+  }, [open, sectionCount]);
 
-        title: "",
+  const scheduleError = validateScheduleRange(formData.startAt, formData.endAt);
+  const isInvalid =
+    !formData.title?.trim() || !formData.sectionType || Boolean(scheduleError);
 
-        sectionType: undefined,
+  const handleSave = async () => {
+    if (isInvalid || saving) return;
 
-        displayOrder: 1,
+    setSaving(true);
+    setSubmitError(null);
 
-        enabled: true,
+    try {
+      await dispatch(
+        createHomepageSection({
+          ...formData,
+          startAt: toBackendLocalDateTime(formData.startAt),
+          endAt: toBackendLocalDateTime(formData.endAt),
+        })
+      ).unwrap();
 
-        config: {}
+      onClose();
+    } catch (err: any) {
+      setSubmitError(
+        typeof err === "string" ? err : "Failed to create homepage section."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    });
+  return (
+    <Dialog
+      open={open}
+      onClose={saving ? undefined : onClose}
+      fullWidth
+      maxWidth="md"
+      PaperProps={{ sx: { borderRadius: "16px" } }}
+    >
+      <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>
+        Add Homepage Section
+      </DialogTitle>
 
-    const handleSave = async () => {
+      <DialogContent dividers>
+        {submitError && (
+          <Alert severity="error" sx={{ mb: 2, borderRadius: "10px" }}>
+            {submitError}
+          </Alert>
+        )}
 
-        await dispatch(createHomepageSection(formData));
+        <SectionConfigForm value={formData} onChange={setFormData} />
 
-        onClose();
+        <SectionScheduleFields
+          startAt={formData.startAt}
+          endAt={formData.endAt}
+          error={scheduleError}
+          onChange={(updates) =>
+            setFormData((prev) => ({ ...prev, ...updates }))
+          }
+        />
+      </DialogContent>
 
-        setFormData({
-
-            title: "",
-
-            sectionType: undefined,
-
-            displayOrder: 1,
-
-            enabled: true,
-
-            config: {}
-
-        });
-
-    };
-
-    return (
-
-        <Dialog
-            open={open}
-            onClose={onClose}
-            fullWidth
-            maxWidth="md"
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button
+          onClick={onClose}
+          disabled={saving}
+          sx={{ textTransform: "none", fontWeight: 600, color: "text.secondary" }}
         >
+          Cancel
+        </Button>
 
-            <DialogTitle>
-
-                Add Homepage Section
-
-            </DialogTitle>
-
-            <DialogContent>
-
-                <SectionConfigForm
-                    value={formData}
-                    onChange={setFormData}
-                />
-
-            </DialogContent>
-
-            <DialogActions>
-
-                <Button
-                    onClick={onClose}
-                >
-                    Cancel
-                </Button>
-
-                <Button
-                    variant="contained"
-                    onClick={handleSave}
-                >
-                    Save
-                </Button>
-
-            </DialogActions>
-
-        </Dialog>
-
-    );
-
+        <Button
+          variant="contained"
+          onClick={handleSave}
+          disabled={isInvalid || saving}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            borderRadius: "0.65rem",
+            px: 3,
+            backgroundColor: teal[600],
+            "&:hover": { backgroundColor: teal[700] },
+          }}
+        >
+          {saving ? <CircularProgress size={20} color="inherit" /> : "Save"}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
 };
 
 export default AddSectionDialog;

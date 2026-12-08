@@ -1,64 +1,48 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import { HomepageSection } from "../../types/homepage";
 
 interface Props {
-
-    section: HomepageSection;
-
+  section: HomepageSection;
 }
 
-const OfferStripSection = ({
-    section
-}: Props) => {
+const OfferStripSection: React.FC<Props> = ({ section }) => {
+  const navigate = useNavigate();
+  const config = section.config ?? {};
 
-    const config = section.config;
+  if (config.enabled === false || !config.text) {
+    return null;
+  }
 
-    if (config.enabled === false) {
-        return null;
+  const handleClick = () => {
+    const link = config.link?.trim();
+    if (!link) return;
+    if (/^https?:\/\//i.test(link)) {
+      window.open(link, "_blank", "noopener,noreferrer");
+    } else {
+      navigate(link);
     }
+  };
 
-    const content = (
-
-        <div className="container mx-auto text-center">
-
-            <h3 className="text-lg font-semibold">
-
-                {config.text}
-
-            </h3>
-
-        </div>
-
-    );
-
-    return (
-
-        <section
-            className="py-3"
-            style={{
-                backgroundColor: config.backgroundColor || "#1976d2",
-                color: config.textColor || "#ffffff"
-            }}
-        >
-
-            {config.link ? (
-
-                <a
-                    href={config.link}
-                    className="block"
-                >
-                    {content}
-                </a>
-
-            ) : (
-
-                content
-
-            )}
-
-        </section>
-
-    );
-
+  return (
+    <section
+      onClick={config.link ? handleClick : undefined}
+      role={config.link ? "button" : undefined}
+      className={`py-2.5 px-4 transition-opacity ${
+        config.link ? "cursor-pointer hover:opacity-95" : ""
+      }`}
+      style={{
+        backgroundColor: config.backgroundColor || "#00796b",
+        color: config.textColor || "#ffffff",
+      }}
+    >
+      <div className="max-w-7xl mx-auto text-center">
+        <p className="text-xs sm:text-sm font-semibold tracking-wide">
+          {config.text}
+        </p>
+      </div>
+    </section>
+  );
 };
 
 export default OfferStripSection;

@@ -1,147 +1,165 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import axios from "axios";
 import { api } from "../../config/Api";
 import { Seller } from "../../types/SellerTypes";
-import axios from "axios";
 
-// Define initial state
 interface SellerAuthState {
-    otpSent: boolean;
-    error: string | null;
-    loading: boolean;
-    jwt: string | null;
-    sellerCreated: string | null;
+  otpSent: boolean;
+  error: string | null;
+  loading: boolean;
+  sendingOtp: boolean;
+  jwt: string | null;
+  sellerCreated: boolean;
+  createdEmail: string | null;
 }
 
 const initialState: SellerAuthState = {
-    otpSent: false,
-    error: null,
-    loading: false,
-    jwt: null,
-    sellerCreated:""
+  otpSent: false,
+  error: null,
+  loading: false,
+  sendingOtp: false,
+  jwt: localStorage.getItem("jwt"),
+  sellerCreated: false,
+  createdEmail: null,
 };
-const API_URL = '/sellers'
 
-export const sellerLogin =createAsyncThunk<any, any>("/auth/signin",
-    async(loginRequest, {rejectWithValue})=>{
-        try {
-            const response = await api.post("/sellers/login",loginRequest)
-            console.log("login otp",response.data)
-            const jwt =response.data.jwt;
-            localStorage.setItem("jwt",jwt);
-        } catch (error) {
-            console.log("error ---- > ", error);
-        }
-    }
-)
+const extractErrorMessage = (error: unknown, fallback: string): string => {
+  if (axios.isAxiosError(error) && error.response?.data) {
+    const data = error.response.data as any;
+    if (typeof data === "string") return data;
+    return data.message || data.error || fallback;
+  }
+  return error instanceof Error ? error.message : fallback;
+};
 
-
-export const verifyLoginOtp = createAsyncThunk('otp/verifyLoginOtp', 
-    async (data: { email: string; otp: string, navigate:any }, { rejectWithValue }) => {
-    try {
-        const response = await api.post('/sellers/verify/login-top', data);
-        console.log("login seller success - ", response.data)
-        localStorage.setItem("jwt",response.data.jwt)
-        data.navigate("/seller")
-        return response.data;
-    } catch (error:any) {
-        console.log("error",error.response?.data)
-        return rejectWithValue(error.response?.data?.message || 'Failed to verify OTP');
-    }
+export const sendSellerLoginOtp = createAsyncThunk<
+  { email: string },
+  { email: string },
+  { rejectValue: string }
+>("sellerAuth/sendLoginOtp", async ({ email }, { rejectWithValue }) => {
+  try {
+    const cleanEmail = email.trim();
+    await api.post("/api/auth/sent/login-signup-otp", {
+      email: `signing_${cleanEmail}`,
+      role: "ROLE_SELLER",
+    });
+    return { email: cleanEmail };
+  } catch (error) {
+    return rejectWithValue(
+      extractErrorMessage(error, "Failed to send login OTP")
+    );
+  }
 });
-// Define async thunks for sending and verifying OTP
-export const sendLoginOtp = createAsyncThunk('otp/sendLoginOtp', async (email: string, { rejectWithValue }) => {
-    try {
-        const {data}=await api.post('/sellers/sent/login-top', { email });
-        console.log("otp sent - ", email, data)
-        return { email };
-    } catch (error:any) {
-        console.log("error",error)
-        return rejectWithValue(error.response?.data?.message || 'Failed to send OTP');
-    }
-});
-export const createSeller = createAsyncThunk<Seller, Seller>(
-    'sellers/createSeller',
-    async (seller: Seller, { rejectWithValue }) => {
-        try {
-            const response = await api.post<Seller>(API_URL, seller);
-            console.log('create seller', response.data);
-            return response.data;
-        } catch (error:any) {
-            if (axios.isAxiosError(error) && error.response) {
-                console.error('Create seller error response data:', error.response.data);
-                console.error('Create seller error response status:', error.response.status);
-                console.error('Create seller error response headers:', error.response.headers);
-                return rejectWithValue(error.message);
-            } else {
-                console.error('Create seller error message:', error.message);
-                return rejectWithValue('Failed to create seller');
-            }
-        }
-    }
-);
 
-// Create the slice
+export const sellerLogin = createAsyncThunk<
+  { jwt: string; message?: string; role?: string },
+  { email: string; otp: string },
+  { rejectValue: string }
+>("sellerAuth/login", async ({ email, otp }, { rejectWithValue }) => {
+  try {
+    const response = await api.post("/api/sellers/login", {
+      email: email.trim(),
+      otp: otp.trim(),
+    });
+    const jwt = response.data?.jwt;
+    if (jwt) {
+      localStorage.setItem("jwt", jwt);
+    }
+    return response.data;
+  } catch (error) {
+    return rejectWithValue(
+      extractErrorMessage(error, "Invalid OTP or login failed")
+    );
+  }
+});
+
+export const createSeller = createAsyncThunk<
+  Seller,
+  any,
+  { rejectValue: string }
+>("sellerAuth/createSeller", async (seller, { rejectWithValue }) => {
+  try {
+    const response = await api.post<Seller>("/api/sellers", seller);
+    return response.data;
+  } catch (error) {
+    return rejectWithValue(
+      extractErrorMessage(error, "Failed to create seller account")
+    );
+  }
+});
+
 const sellerAuthSlice = createSlice({
-    name: 'sellerAuth',
-    initialState,
-    reducers: {
-        resetSellerAuthState: (state) => {
-            state.otpSent = false;
-            state.error = null;
-            state.loading = false;
-            state.jwt = null;
-        },
+  name: "sellerAuth",
+  initialState,
+  reducers: {
+    resetSellerAuthState: (state) => {
+      state.otpSent = false;
+      state.error = null;
+      state.loading = false;
+      state.sendingOtp = false;
+      state.sellerCreated = false;
+      state.createdEmail = null;
     },
-    extraReducers: (builder) => {
-        // Handle sendLoginOtp actions
-        builder
-            .addCase(sendLoginOtp.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-            })
-            .addCase(sendLoginOtp.fulfilled, (state) => {
-                state.loading = false;
-                state.otpSent = true;
-                state.error = null;
-            })
-            .addCase(sendLoginOtp.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload as string;
-            });
+    clearSellerAuthError: (state) => {
+      state.error = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Send Seller Login OTP
+      .addCase(sendSellerLoginOtp.pending, (state) => {
+        state.sendingOtp = true;
+        state.error = null;
+      })
+      .addCase(sendSellerLoginOtp.fulfilled, (state) => {
+        state.sendingOtp = false;
+        state.otpSent = true;
+        state.error = null;
+      })
+      .addCase(sendSellerLoginOtp.rejected, (state, action) => {
+        state.sendingOtp = false;
+        state.otpSent = false;
+        state.error = action.payload || "Failed to send OTP";
+      })
 
-        // Handle verifyLoginOtp actions
-        builder
-            .addCase(verifyLoginOtp.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-            })
-            .addCase(verifyLoginOtp.fulfilled, (state, action) => {
-                state.loading = false;
-                state.jwt = action.payload.jwt;
-                state.error = null;
-            })
-            .addCase(verifyLoginOtp.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload as string;
-            })
-            // create new seller
-            .addCase(createSeller.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-            })
-            .addCase(createSeller.fulfilled, (state, action: PayloadAction<Seller>) => {
-                // state.sellers.push(action.payload);
-                state.sellerCreated = "verification email sent to you"
-                state.loading = false;
-            })
-            .addCase(createSeller.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.payload as string || 'Failed to create seller';
-            })
-            ;
-    },
+      // Seller Login
+      .addCase(sellerLogin.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(sellerLogin.fulfilled, (state, action) => {
+        state.loading = false;
+        state.jwt = action.payload?.jwt || null;
+        state.error = null;
+      })
+      .addCase(sellerLogin.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Login failed";
+      })
+
+      // Create Seller
+      .addCase(createSeller.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+        state.sellerCreated = false;
+      })
+      .addCase(
+        createSeller.fulfilled,
+        (state, action: PayloadAction<Seller>) => {
+          state.loading = false;
+          state.sellerCreated = true;
+          state.createdEmail = action.payload?.email || null;
+          state.error = null;
+        }
+      )
+      .addCase(createSeller.rejected, (state, action) => {
+        state.loading = false;
+        state.sellerCreated = false;
+        state.error = action.payload || "Failed to create seller account";
+      });
+  },
 });
 
-// Export actions and reducer
-export const { resetSellerAuthState } = sellerAuthSlice.actions;
+export const { resetSellerAuthState, clearSellerAuthError } =
+  sellerAuthSlice.actions;
 export default sellerAuthSlice.reducer;

@@ -4,7 +4,7 @@ import { api } from "../../config/Api";
 export const fetchSellerProfile =createAsyncThunk("/sellers/fetchSellerProfile",
     async(jwt:string, {rejectWithValue})=>{
         try {
-            const response = await api.get("/sellers/profile",{
+            const response = await api.get("/api/sellers/profile",{
                 headers:{
                     Authorization:`Bearer ${jwt}`
                 }

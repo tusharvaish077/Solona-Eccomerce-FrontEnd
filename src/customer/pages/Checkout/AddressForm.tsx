@@ -9,7 +9,7 @@ const AddressFormSchema = Yup.object().shape({
   mobile: Yup.string()
     .matches(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number")
     .required("Mobile number is required"),
-  pinCode: Yup.string()
+  pincode: Yup.string()
     .matches(/^[1-9][0-9]{5}$/, "Enter a valid 6-digit pincode")
     .required("Pincode is required"),
   address: Yup.string().required("Address is required"),
@@ -25,7 +25,7 @@ const AddressForm = ({paymentGateway}:any) => {
       initialValues: {
         name: '',
         mobile: '',
-        pinCode: '',
+        pincode: '',
         address: '',
         city: '',
         state: '',
@@ -74,10 +74,10 @@ const AddressForm = ({paymentGateway}:any) => {
             <TextField fullWidth
               name='pinCode'
               label='pinCode'
-              value={formik.values.pinCode}
+              value={formik.values.pincode}
               onChange={formik.handleChange}
-              error={formik.touched.pinCode && Boolean(formik.errors.pinCode)}
-              helperText={formik.touched.pinCode && formik.errors.pinCode}
+              error={formik.touched.pincode && Boolean(formik.errors.pincode)}
+              helperText={formik.touched.pincode && formik.errors.pincode}
             />
 
           </Grid>

@@ -1,89 +1,72 @@
-import { Box, TextField } from '@mui/material';
-import Grid from '@mui/material/Grid';
-
-import React from 'react';
+import React from "react";
+import { Box, TextField } from "@mui/material";
+import Grid from "@mui/material/Grid";
 
 const path = "pickupAddress";
 
 const BecomeSellerFormStep2 = ({ formik }: any) => {
   return (
-    <Box>
-      <h1 className="text-center mb-5 font-semibold">Pickup Address</h1>
-      <Grid container spacing={3}>
-        
-     
+    <Box className="space-y-4">
+      <p className="text-sm font-semibold text-gray-800">Pickup Address</p>
+      <Grid container spacing={2}>
+        <Grid size={12}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.name`}
-            label="Name"
+            label="Contact Name"
             value={formik.values.pickupAddress.name}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            error={
-              formik.touched.pickupAddress?.name &&
-              Boolean(formik.errors.pickupAddress?.name)
-            }
-            helperText={
-              formik.touched.pickupAddress?.name &&
-              formik.errors.pickupAddress?.name
-            }
+            required
           />
-    
+        </Grid>
 
         <Grid size={6}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.mobile`}
             label="Mobile"
             value={formik.values.pickupAddress.mobile}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            error={
-              formik.touched.pickupAddress?.mobile &&
-              Boolean(formik.errors.pickupAddress?.mobile)
-            }
-            helperText={
-              formik.touched.pickupAddress?.mobile &&
-              formik.errors.pickupAddress?.mobile
-            }
+            required
           />
         </Grid>
 
         <Grid size={6}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.pincode`}
             label="Pincode"
             value={formik.values.pickupAddress.pincode}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            error={
-              formik.touched.pickupAddress?.pincode &&
-              Boolean(formik.errors.pickupAddress?.pincode)
-            }
-            helperText={
-              formik.touched.pickupAddress?.pincode &&
-              formik.errors.pickupAddress?.pincode
-            }
+            required
           />
         </Grid>
 
         <Grid size={12}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.address`}
-            label="Address"
+            label="Street Address"
             value={formik.values.pickupAddress.address}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
+            required
           />
         </Grid>
 
         <Grid size={12}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.locality`}
-            label="Locality"
+            label="Locality / Landmark"
             value={formik.values.pickupAddress.locality}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
@@ -93,25 +76,28 @@ const BecomeSellerFormStep2 = ({ formik }: any) => {
         <Grid size={6}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.city`}
             label="City"
             value={formik.values.pickupAddress.city}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
+            required
           />
         </Grid>
 
         <Grid size={6}>
           <TextField
             fullWidth
+            size="small"
             name={`${path}.state`}
             label="State"
             value={formik.values.pickupAddress.state}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
+            required
           />
         </Grid>
-
       </Grid>
     </Box>
   );

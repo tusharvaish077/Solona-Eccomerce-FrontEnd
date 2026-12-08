@@ -1,94 +1,47 @@
+import React from "react";
 import { HomepageSection } from "../../types/homepage";
+import StorefrontProductCard from "./StorefrontProductCard";
 
 interface Props {
-    section: HomepageSection;
+  section: HomepageSection;
 }
 
-const ProductGridSection = ({
-    section
-}: Props) => {
+const COLUMN_CLASSES: Record<number, string> = {
+  2: "grid-cols-2",
+  3: "grid-cols-2 md:grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+  5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
+  6: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+};
 
-    const config = section.config;
+const ProductGridSection: React.FC<Props> = ({ section }) => {
+  const config = section.config ?? {};
+  const products = section.products ?? [];
 
-    const products = section.products ?? [];
+  if (products.length === 0) {
+    return null;
+  }
 
-    return (
+  const cols = Number(config.columns) || 4;
+  const gridClass = COLUMN_CLASSES[cols] || COLUMN_CLASSES[4];
 
-        <section className="py-10">
+  return (
+    <section className="py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+            {section.title}
+          </h2>
+        </div>
 
-            <div className="container mx-auto">
-
-                <h2 className="text-3xl font-bold mb-6">
-
-                    {section.title}
-
-                </h2>
-
-                <div
-                    className="grid gap-6"
-                    style={{
-                        gridTemplateColumns: `repeat(${config.columns ?? 4}, minmax(0, 1fr))`
-                    }}
-                >
-
-                    {products.length > 0 ? (
-
-                        products.map((product) => (
-
-                            <div
-                                key={product.id}
-                                className="bg-white rounded-lg shadow hover:shadow-lg transition p-4"
-                            >
-
-                                <img
-                                    src={
-                                        product.images?.[0] ||
-                                        "https://via.placeholder.com/300x300"
-                                    }
-                                    alt={product.title}
-                                    className="w-full h-48 object-cover rounded"
-                                />
-
-                                <h3 className="mt-3 font-semibold">
-
-                                    {product.title}
-
-                                </h3>
-
-                                <p className="text-gray-500 text-sm">
-
-                                    {product.categoryName}
-
-                                </p>
-
-                                <p className="text-green-600 font-bold mt-2">
-
-                                    ₹{product.sellingPrice}
-
-                                </p>
-
-                            </div>
-
-                        ))
-
-                    ) : (
-
-                        <div className="col-span-full text-center text-gray-500">
-
-                            No products available.
-
-                        </div>
-
-                    )}
-
-                </div>
-
-            </div>
-
-        </section>
-
-    );
-
+        <div className={`grid ${gridClass} gap-4 sm:gap-5`}>
+          {products.map((product) => (
+            <StorefrontProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default ProductGridSection;
